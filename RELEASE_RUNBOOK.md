@@ -1,6 +1,6 @@
 # Static release runbook
 
-This runbook targets a public GitHub Pages project site at `https://boredpolymath.github.io/Gridshift/`. GitHub reports PR #1 merged on 2026-11-03, so remote `main` now contains the Pages and quality workflows. Repository metadata reports Pages disabled (`has_pages: false`); the main-branch Pages run failed at `configure-pages` and skipped deployment. The quality run failed because the release-disclosure validator still expected the old pending host-decision text; the validator has been corrected in the local worktree, but that correction has not been published. The available web tool could not open the Pages URL, so its HTTP status is not established. Do not treat the app as deployed.
+The [Gridshift exploratory preview](https://boredpolymath.github.io/Gridshift/) is live on GitHub Pages. GitHub Actions publishes the allowlisted app shell from `main`. The release-readiness checklist records the deployed Chrome checks and the remaining requirements for a tagged release.
 
 ## Before publishing
 
@@ -15,9 +15,9 @@ This runbook targets a public GitHub Pages project site at `https://boredpolymat
 
 ## GitHub Pages setup and hosting limits
 
-- Enabling GitHub Actions as the Pages source makes each subsequent push to `main` publish the app publicly. Bored Polymath Studios accepted the shared-origin storage exposure on 2026-11-03; keep its warning visible and do not store confidential utility records on that origin unless every publisher is trusted. Do not enable this source until the remaining launch gates are complete and the owner explicitly approves the initial public deployment.
+- GitHub Actions is the Pages source. Each successful deployment from `main` updates the exploratory preview. Bored Polymath Studios accepted the shared-origin storage exposure on 2026-11-03; keep its warning visible and do not store confidential utility records on that origin unless every publisher is trusted.
 - In repository Settings → Pages, choose **GitHub Actions** as the build and deployment source. The workflow publishes only the static app shell from `_site` when `main` is updated. See GitHub's [custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
-- The project site is served under `/Gridshift/`, not at the host root. Manifest, script, style, icon, and service worker references are relative so they resolve within this project path. Verify the complete path after the first deployment.
+- The project site is served under `/Gridshift/`, not at the host root. Manifest, script, style, icon, and service worker references are relative so they resolve within this project path. Verify the complete path after each deployment.
 - GitHub Pages project paths under `boredpolymath.github.io` share one browser origin. A script on another page at that host can access Gridshift localStorage if the user visits it in the same profile. The path-based project site is not a security boundary. Prefer a dedicated custom hostname; if retaining the shared host, require trusted control over every published page there and warn users not to store confidential utility records.
 - GitHub Pages provides HTTPS. Confirm the live URL redirects or serves securely before inviting users.
 - Serve `manifest.webmanifest` as `application/manifest+json` (or a browser-recognized JSON MIME type) and `sw.js` as `text/javascript` or `application/javascript`.

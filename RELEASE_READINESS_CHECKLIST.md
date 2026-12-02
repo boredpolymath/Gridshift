@@ -1,12 +1,12 @@
 # Gridshift PWA: prototype to release checklist
 
-Updated 2026-11-03 after implementation and repository-level validation. `[x]` means implemented or documented in the repository; relevant code checks are listed below. It does not mean a human, browser, or production review has passed. `[ ]` items in “Release gates still open” remain launch gates. Hosting target is GitHub Pages; Bored Polymath Studios is the release owner. The owner revised the criteria to permit an explicitly unreviewed release; browser-session details and a live deployment remain outstanding.
+Updated 2026-12-02 after verifying the live exploratory preview. `[x]` means implemented or documented in the repository; relevant code checks are listed below. It does not mean a human, browser, or production review has passed. `[ ]` items in “Release gates still open” remain launch gates. Hosting target is GitHub Pages; Bored Polymath Studios is the release owner. The owner revised the criteria to permit an explicitly unreviewed release; the full browser and device matrix remains outstanding.
 
 ## 1. Product scope and launch decision
 
 - [x] Record a first-release scope: single-device, browser-local tool for exploratory SF₆ transition planning, with projects, sites, assets, technology profiles, scenarios, reports, and CSV/JSON exchange. See `README.md`.
 - [x] Record the storage decision and constraint: modest workspaces up to about 3 MB serialized in browser local storage; larger portfolios need IndexedDB or a separately reviewed shared-data design. See `CALCULATION_MODEL.md` and `README.md`.
-- [x] Document intended browser families and HTTPS hosting. GitHub Pages serves the project at `/Gridshift/`; the app uses relative URLs and the release workflow packages only the app shell. Verify this path on the live site before release.
+- [x] Document intended browser families and HTTPS hosting. GitHub Pages serves the project at `/Gridshift/`; the app uses relative URLs and the release workflow packages only the app shell. The live preview serves the app under this path.
 - [x] State that outputs are estimates for exploratory planning, not engineering approval, certified compliance, or formal investment advice. See README and in-app report/disclaimer language.
 - [x] Decide the release audience and hosting target: public release on GitHub Pages. Bored Polymath Studios is the release owner; the repository issue templates are the support/feedback route, with no separate support email.
 - [x] Resolve the shared-origin localStorage release decision: on 2026-11-03 Bored Polymath Studios chose to keep the GitHub Pages URL and explicitly accepted that any page on `boredpolymath.github.io` can access Gridshift browser storage when opened in the same profile. Keep the disclosure visible; do not store confidential utility records there unless all same-origin publishers are trusted. The code cannot isolate localStorage by project path.
@@ -76,7 +76,7 @@ Updated 2026-11-03 after implementation and repository-level validation. `[x]` m
 - [x] Add a GitHub Pages Actions deployment workflow and a minimal app-shell packaging script. Actions are pinned to immutable SHAs.
 - [x] Document Pages project path, HTTPS, MIME types, relative URLs, rollback, and response-header limitations in `RELEASE_RUNBOOK.md` and `SECURITY.md`.
 - [x] Publish the Pages and quality workflows to `main` through PR #1 (merged 2026-11-03).
-- [ ] Select GitHub Actions as the repository Pages source. GitHub currently reports Pages disabled (`has_pages: false`); the main-branch Pages run failed at `configure-pages`, so deployment was skipped. The main-branch quality run failed because `validate_release_disclosures.py` expected the former pending host-decision text; the local validator has been corrected, but that correction has not been published. The available web tool cannot open the Pages URL, so its HTTP status is not established. After enabling Pages, verify headers, manifest/worker MIME types, `/Gridshift/` URLs, HTTPS, update behavior, and rollback.
+- [x] Select GitHub Actions as the Pages source and deploy the exploratory preview. The [0.2.4 deployment](https://github.com/boredpolymath/Gridshift/actions/runs/46911567121) succeeded.
 
 ## 6. Accessibility, usability, and compatibility
 
@@ -103,10 +103,10 @@ Updated 2026-11-03 after implementation and repository-level validation. `[x]` m
 - [x] Record dependency and asset provenance policy: no runtime/build dependencies; CI actions are pinned to immutable commit SHAs and Dependabot checks GitHub Actions weekly.
 - [x] Document why inline styles remain and the production response headers required in `SECURITY.md` and `RELEASE_RUNBOOK.md`.
 - [x] Complete a repository-wide security scan (report dated 2026-11-03) and source-level diff reviews of the 0.2.1 and later working-tree snapshots, including imports/exports, CSP, service worker, CI/deploy permissions, release tooling, disclosure UI, and validators. The scan reported the shared-origin localStorage exposure, now disclosed with an open owner/hosting gate. No source-backed XSS/import injection, worker/cache, CI permission, or credential finding was reported. Neither source review verifies a live browser or Pages deployment.
-- [ ] Verify CSP behavior and actual response headers against GitHub Pages on the live site.
+- [x] Confirm the production app, manifest, and worker return HTTP 200 over HTTPS with HTML, manifest JSON, and JavaScript MIME types. The deployed HTML includes the CSP meta policy. The full cross-browser policy and acceptance pass remains open.
 - [x] Document shared-device, browser-extension, downloaded-backup, and local-data exposure guidance in README, Settings, and SECURITY.md; cite official browser-extension permissions guidance. The owner approved this wording on 2026-11-03.
 - [x] Review the shared-device, browser-extension, downloaded-backup, and local-data exposure guidance with the product owner; Bored Polymath Studios approved the wording on 2026-11-03.
-- [x] Disclose the planned GitHub Pages same-origin boundary in README, Settings, and SECURITY.md after a repository-wide source review identified it. Owner review of this additional risk is pending and its release gate remains unchecked in section 1.
+- [x] Keep the shared-origin browser storage disclosure in README, Settings, and SECURITY.md. The owner accepted this hosting boundary on 2026-11-03.
 
 ## 8. Quality, operations, and release process
 
@@ -118,7 +118,8 @@ Updated 2026-11-03 after implementation and repository-level validation. `[x]` m
 - [x] Document the owner and existing GitHub issue/private vulnerability-report routes; no separate support contact was provided.
 - [x] Record acting owners for support, security updates, browser support, and calculation-source updates: Bored Polymath Studios, currently the sole developer; no backup maintainer is named. Reassign if ownership changes.
 - [x] Add Open Graph and social-card metadata using the planned GitHub Pages URL and existing branded hero image. App-store install screenshots do not apply to the Pages-only launch channel.
-- [ ] Run CI and the Pages workflow in the GitHub repository and pass the manual smoke checklist on the live Pages site.
+- [x] Run [quality checks](https://github.com/boredpolymath/Gridshift/actions/runs/46911566931) and the Pages workflow on the deployed 0.2.4 code. Chrome 158.0.8127.89 on macOS confirmed installability, the exact `/Gridshift/` app ID, and matching SVG and raster icon files. The browser reopened the saved sample workspace offline and retained neighboring apps’ caches.
+- [ ] Complete the full manual smoke checklist and supported browser/device matrix.
 - [ ] Tag and archive a reproducible release source/artifact after all human, browser, owner, and hosting gates pass.
 
 ## Validation evidence completed in this workspace
@@ -147,7 +148,7 @@ Updated 2026-11-03 after implementation and repository-level validation. `[x]` m
 
 1. Utility-user workflow review. This remains open in the checklist and was not changed by the domain-review waiver.
 2. Complete the owner's six-platform report with device/browser/build, date, per-flow results, accessibility tools/results, and known gaps; exercise remaining storage and PWA edge cases in real browsers.
-3. Enable GitHub Pages Actions publishing, inspect actual response headers, review request-log/privacy terms, and pass the live smoke test.
+3. Complete live manual coverage across the supported browsers and devices, including the installed-app update and rollback checks.
 4. Tag and archive a reproducible release source/artifact only after the owner, browser, CI, and hosting gates pass. The release must remain explicitly labeled unreviewed.
 
 ## Deferred domain validation (not a public-launch gate under revised criteria)
