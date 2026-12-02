@@ -1,5 +1,6 @@
-const CACHE_PREFIX = 'gridshift-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v8`;
+const APP_SCOPE = self.registration.scope;
+const CACHE_PREFIX = 'gridshift:' + APP_SCOPE + ':';
+const CACHE_NAME = CACHE_PREFIX + 'v9';
 const CORE_FILES = [
   './',
   './index.html',
@@ -41,13 +42,14 @@ self.addEventListener('message', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET' || !request.url.startsWith(APP_SCOPE)) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(caches.match('./index.html').then(cached => cached || fetch(request).catch(() => Response.error())));
+    event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match('./index.html'))
+      .then(cached => cached || fetch(request).catch(() => Response.error())));
     return;
   }
 
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
+  event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match(request))
+    .then(cached => cached || fetch(request)));
 });

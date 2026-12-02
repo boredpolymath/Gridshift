@@ -28,6 +28,9 @@ if manifest.get("display") != "standalone":
 if not manifest.get("name") or not manifest.get("start_url"):
     fail("manifest must include a name and start_url")
 
+if manifest.get("id") != "/Gridshift/" or manifest.get("scope") != "./" or manifest.get("start_url") != "./":
+    fail("Gridshift requires its project identity and project-relative launch URL and scope")
+
 icons = manifest.get("icons", [])
 if not any(icon.get("purpose") == "maskable" for icon in icons):
     fail("manifest must include a maskable icon")

@@ -22,7 +22,7 @@ REQUIRED = {
         "Browser extensions granted access to this site may read or change site data or page content",
         "Downloaded JSON backups contain readable project data, are not encrypted by Gridshift",
         "Other pages on that exact host share the browser storage origin even when their URL paths differ.",
-        "Do not store confidential utility records on the planned host unless every publisher and page on that origin is trusted",
+        "Do not store confidential utility records on this host unless every publisher and page on that origin is trusted",
     ],
     "CALCULATION_MODEL.md": [
         "No independent qualified power-system engineering or climate/accounting review has been completed."

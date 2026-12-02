@@ -1,8 +1,10 @@
 {
+  "id": "/Gridshift/",
   "name": "Gridshift",
   "short_name": "Gridshift",
   "description": "Local-first planning for SF6-free grid transitions.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#61675f",
   "theme_color": "#61675f",

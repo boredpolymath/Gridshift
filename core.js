@@ -1,6 +1,6 @@
 (() => {
   const CALC_VERSION = '1.2';
-  const APP_VERSION = '0.2.3';
+  const APP_VERSION = '0.2.4';
   const MAX_STATE_CHARS = 1_500_000;
 
   function calc(p,s){

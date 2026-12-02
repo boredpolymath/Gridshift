@@ -7,6 +7,10 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
+const scope = 'https://boredpolymath.github.io/Gridshift/';
+const olderScopedCache = 'gridshift:' + scope + ':v8';
+const currentCache = 'gridshift:' + scope + ':v9';
+
 function workerHarness({ failOptional = false } = {}) {
   const listeners = {};
   const entries = new Map();
@@ -17,13 +21,13 @@ function workerHarness({ failOptional = false } = {}) {
     async put(key, value) { entries.set(String(key), value); },
     async match(key) { return entries.get(typeof key === 'string' ? key : key.url); }
   };
-  const names = ['gridshift-shell-v3', 'gridshift-shell-v4', 'gridshift-shell-v5', 'gridshift-shell-v6', 'gridshift-shell-v7', 'another-app-cache'];
+  const names = [olderScopedCache, currentCache, 'gridshift-shell-v8', 'another-app-cache'];
   const sandbox = {
     URL,
     Promise,
     Request: class TestRequest {
       constructor(input, options = {}) {
-        this.url = new URL(input, 'https://gridshift.example/sw.js').href;
+        this.url = new URL(input, scope).href;
         this.method = options.method || 'GET';
         this.mode = options.mode;
         this.cache = options.cache;
@@ -36,13 +40,16 @@ function workerHarness({ failOptional = false } = {}) {
       return { ok: !optionalFailure, status: optionalFailure ? 404 : 200, url: request.url };
     },
     caches: {
-      async open() { return cache; },
-      async match(key) { return cache.match(key); },
+      async open(name) {
+        assert.equal(name, currentCache);
+        return cache;
+      },
+      async match() { assert.fail('Cache lookups must use the Gridshift cache'); },
       async keys() { return names; },
       async delete(name) { deleted.push(name); return true; }
     },
     self: {
-      location: { origin: 'https://gridshift.example' },
+      registration: { scope },
       clients: { async claim() { claimed = true; } },
       addEventListener(name, callback) { listeners[name] = callback; },
       skipWaiting() { waitingSkipped = true; }
@@ -72,7 +79,7 @@ test('activation removes only older Gridshift shell caches and claims clients', 
   let activationPromise;
   harness.listeners.activate({ waitUntil(promise) { activationPromise = promise; } });
   await activationPromise;
-  assert.deepEqual(harness.deleted, ['gridshift-shell-v3', 'gridshift-shell-v4', 'gridshift-shell-v5', 'gridshift-shell-v6', 'gridshift-shell-v7']);
+  assert.deepEqual(harness.deleted, [olderScopedCache]);
   assert.equal(harness.claimed, true);
 });
 
@@ -89,8 +96,18 @@ test('navigation uses the cached shell for a consistent offline app launch', asy
   harness.entries.set('./index.html', { shell: true });
   let responsePromise;
   harness.listeners.fetch({
-    request: { method: 'GET', mode: 'navigate', url: 'https://gridshift.example/' },
+    request: { method: 'GET', mode: 'navigate', url: scope },
     respondWith(promise) { responsePromise = promise; }
   });
   assert.deepEqual(await responsePromise, { shell: true });
+});
+
+test('requests to another project or origin pass through untouched', () => {
+  const harness = workerHarness();
+  for (const url of ['https://boredpolymath.github.io/Tripdox/app/', 'https://example.test/Gridshift/']) {
+    harness.listeners.fetch({
+      request: { method: 'GET', mode: 'navigate', url },
+      respondWith() { assert.fail('Gridshift intercepted a foreign URL'); }
+    });
+  }
 });

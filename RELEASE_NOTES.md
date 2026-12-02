@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.2.4 — exploratory preview
+
+- Refresh the circuit G across the favicon, installed-app icons, and workspace mark.
+- Pin the installed identity to `/Gridshift/` and limit offline cache access to the Gridshift worker’s own scope.
+- Keep the user-controlled update flow for existing installs.
+
 ## 0.2.3 — explicitly unreviewed release candidate
 
 - Disclose that pages on the planned `boredpolymath.github.io` host share the browser storage origin, and warn against storing confidential records there unless all same-origin publishers are trusted.

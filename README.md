@@ -3,7 +3,7 @@
 ![Gridshift planning a transition from legacy switchgear to lower-impact equipment](assets/gridshift-readme-hero.png)
 
 <p align="center">
-  <img src="assets/gridshift-icon-preview.png" alt="Gridshift circuit G icon" width="96" height="96">
+  <img src="assets/gridshift-icon-preview.png" alt="Gridshift angular circuit G icon" width="96" height="96">
 </p>
 
 ## A clearer path beyond SF₆
@@ -67,7 +67,7 @@ Your Gridshift workspace is stored locally in your browser. The app does not sen
 
 Browser extensions granted access to this site may read or change site data or page content. Downloaded JSON backups contain readable project data, are not encrypted by Gridshift, and should be protected or deleted separately. Avoid entering confidential records on shared devices or browser profiles.
 
-Gridshift is live at `boredpolymath.github.io/Gridshift/`. Other pages on that exact host share the browser storage origin even when their URL paths differ. Do not store confidential utility records on the planned host unless every publisher and page on that origin is trusted. A dedicated Gridshift hostname is needed to isolate this browser storage. GitHub logs visitor IP addresses for security when a GitHub Pages site is visited; see GitHub’s [Pages data-collection notice](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) and [Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement).
+Gridshift has an [exploratory preview](https://boredpolymath.github.io/Gridshift/). Other pages on that exact host share the browser storage origin even when their URL paths differ. Do not store confidential utility records on this host unless every publisher and page on that origin is trusted. A dedicated Gridshift hostname is needed to isolate this browser storage. GitHub logs visitor IP addresses for security when a GitHub Pages site is visited; see GitHub’s [Pages data-collection notice](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) and [Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement).
 
 ## Built in public
 
