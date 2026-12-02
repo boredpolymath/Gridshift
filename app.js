@@ -141,7 +141,97 @@
   function installApp(){if(window.installPrompt){window.installPrompt.prompt();window.installPrompt.userChoice.then(()=>{window.installPrompt=null})}else toast('To install, use your browser’s Add to Home Screen or Install app option when this site is served over HTTPS or localhost.')}
   function referenceCheck(){toast('No online reference feed is configured. Verify factor sources manually; saved scenario factors will not change.')}
   function compareTech(id){const p=current(),t=p.technologies.find(x=>x.id===id);if(!p.assets.length){toast('Add at least one asset before screening a profile',true);return}showDialog(`Preliminary screen · ${t.name}`,'This comparison identifies recorded mismatches and missing values; it is not an engineering approval.',`<div class="field"><label for="screen-asset">Asset to compare</label><select id="screen-asset">${p.assets.map(a=>`<option value="${a.id}">${esc(a.assetId)} · ${esc(a.category)} · ${a.voltageKv} kV</option>`).join('')}</select></div><div id="screen-result" style="margin-top:14px"></div><div class="form-actions"><button class="btn" id="screen-close">Close</button></div>`);dialog.querySelector('#screen-close').onclick=closeDialog;const renderCompare=()=>{const a=p.assets.find(x=>x.id===dialog.querySelector('#screen-asset').value);const checks=[['Rated voltage',a.voltageKv,t.voltageKv,t.voltageKv?`${a.voltageKv} kV asset / ${t.voltageKv} kV profile`:null],['Voltage class',a.category,t.voltageClass,t.voltageClass?`${a.category} / ${t.voltageClass}`:null],['Electrical characteristics',a.characteristics,t.interrupting,t.interrupting?`${a.characteristics||'not recorded'} / ${t.interrupting}`:null]];dialog.querySelector('#screen-result').innerHTML=`<div class="table-wrap"><table class="data-table" style="min-width:0"><thead><tr><th>Criterion</th><th>Asset</th><th>Profile</th><th>Result</th></tr></thead><tbody>${checks.map(([label,av,tv])=>{const missing=!av||!tv;const mismatch=!missing&&label==='Rated voltage'&&Number(av)>Number(tv);return `<tr><td>${label}</td><td>${esc(av||'Missing')}</td><td>${esc(tv||'Missing')}</td><td><span class="badge ${missing||mismatch?'orange':'green'}">${missing?'Information missing':mismatch?'Potential mismatch':'Recorded'}</span></td></tr>`}).join('')}</tbody></table></div><div class="notice" style="margin-top:12px">${t.source?`Evidence: ${esc(t.source)}.`:'No supporting evidence source recorded.'} This preliminary screen does not verify technical suitability. Have a qualified engineer review manufacturer specifications and operating requirements.</div><div class="field" style="margin-top:12px"><label for="candidate-year">Proposed replacement year</label><input id="candidate-year" type="number" min="${p.baseYear}" max="${p.baseYear+p.horizon-1}" value="${a.retirementYear||p.baseYear+5}"></div><button class="btn primary" id="save-candidate" style="margin-top:10px">Save as scenario candidate</button>`;dialog.querySelector('#save-candidate').onclick=()=>{const candidateYear=Number(dialog.querySelector('#candidate-year')?.value)||a.retirementYear;closeDialog();let s=activeScenario(p);if(!s){s={id:uid(),name:'Initial transition plan',description:'Candidate assignments from technology screening',mode:'Phased transition',budget:0,replacements:{},calcVersion:CALC_VERSION,gwpSnapshot:p.gwp,factorVersion:p.factorVersion,inputSnapshot:snapshotScenario(p)};p.scenarios.push(s);p.activeScenarioId=s.id} s.replacements[a.id]={year:candidateYear,technologyId:t.id};s.inputSnapshot=snapshotScenario(p);s.discountSnapshot=Number(s.discountSnapshot??p.discountRate);s.baseYearSnapshot=Number(s.baseYearSnapshot??p.baseYear);s.horizonSnapshot=Number(s.horizonSnapshot??p.horizon);save('Candidate saved to selected scenario');render()}};dialog.querySelector('#screen-asset').onchange=renderCompare;renderCompare()}
-  function scenarioForm(existing){const p=current(),s=existing||{name:'',description:'',mode:'Phased transition',budget:0,replacements:{}};const assigned=s.replacements||{};const choices=p.assets.map(a=>{const r=assigned[a.id]||{};return `<div class="scenario-assignment"><label class="scenario-assignment-asset"><input type="checkbox" name="select-${a.id}" ${assigned[a.id]?'checked':''}> <span><strong>${esc(a.assetId)}</strong><br><small style="color:#bbb">${esc(a.site)} · retire ${a.retirementYear}</small></span></label><div class="field"><label for="year-${a.id}">Replace in</label><input id="year-${a.id}" name="year-${a.id}" type="number" min="${p.baseYear}" max="${p.baseYear+p.horizon-1}" value="${r.year||a.retirementYear||p.baseYear+5}"></div><div class="field"><label for="tech-${a.id}">Technology</label><select id="tech-${a.id}" name="tech-${a.id}"><option value="">Choose profile</option>${p.technologies.map(t=>`<option value="${t.id}" ${r.technologyId===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div></div>`}).join('');form(existing?'Edit transition scenario':'Create transition scenario','Assignments, budget, and calculation version are saved with this scenario.',field('Scenario name','name',s.name,'text',{required:true,full:true})+field('Description','description',s.description||'','textarea',{full:true})+field('Scenario mode','mode',s.mode||'Phased transition','select',{options:['Continue operation','Replace at end of planned life','Early replacement','Phased transition']})+field('Annual capital budget','budget',s.budget||0,'number',{min:0,step:'any',hint:'Use 0 for no budget constraint.'})+`<div class="field full"><label>Asset replacements</label><small>Tick assets to include. For each selected asset, set the year and technology profile. Unticked assets continue operating.</small><div style="margin-top:8px">${choices||'<p class="disclaimer">Add assets to build assignments.</p>'}</div></div>`,'Save scenario',d=>{const replacements={};for(const a of p.assets){if(dialog.querySelector(`[name="select-${CSS.escape(a.id)}"]`)?.checked){const year=Number(d[`year-${a.id}`]),techId=d[`tech-${a.id}`]||null;if(year<p.baseYear||year>p.baseYear+p.horizon-1)throw Error(`Replacement year for ${a.assetId} falls outside the project horizon.`);replacements[a.id]={year,technologyId:techId}}}if(d.mode==='Continue operation')Object.keys(replacements).forEach(k=>delete replacements[k]);const obj={...s,id:s.id||uid(),name:d.name.trim(),description:d.description,mode:d.mode,budget:Number(d.budget)||0,replacements,calcVersion:CALC_VERSION,gwpSnapshot:Number(p.gwp),factorVersion:p.factorVersion,factorReviewRequired:false,legacyCostReviewRequired:false,discountSnapshot:Number(p.discountRate),baseYearSnapshot:Number(p.baseYear),horizonSnapshot:Number(p.horizon),inputSnapshot:snapshotScenario(p)};if(existing)Object.assign(existing,obj);else{p.scenarios.push(obj);p.activeScenarioId=obj.id}save(existing?'Scenario updated':'Scenario created');closeDialog();render()})}
+  function scenarioForm(existing) {
+    const project = current();
+    const scenario = existing || {name:'', description:'', mode:'Phased transition', budget:0, replacements:{}};
+    const lastYear = project.baseYear + project.horizon - 1;
+    const choices = project.assets.map(asset => {
+      const replacement = scenario.replacements?.[asset.id];
+      const defaultYear = Math.min(lastYear, Math.max(project.baseYear, asset.retirementYear || project.baseYear + 5));
+      const disabled = replacement ? '' : 'disabled';
+      const profileOptions = project.technologies.map(technology =>
+        `<option value="${technology.id}" ${technology.id === replacement?.technologyId ? 'selected' : ''}>${esc(technology.name)}</option>`
+      ).join('');
+      return `<div class="scenario-assignment">
+        <label class="scenario-assignment-asset">
+          <input type="checkbox" name="select-${asset.id}" ${replacement ? 'checked' : ''}>
+          <span><strong>${esc(asset.assetId)}</strong><br><small style="color:#bbb">${esc(asset.site)} · retire ${asset.retirementYear}</small></span>
+        </label>
+        <div class="field"><label for="year-${asset.id}">Replace in</label>
+          <input id="year-${asset.id}" name="year-${asset.id}" type="number"
+            min="${project.baseYear}" max="${lastYear}" value="${replacement?.year ?? defaultYear}" ${disabled}>
+        </div>
+        <div class="field"><label for="tech-${asset.id}">Technology</label>
+          <select id="tech-${asset.id}" name="tech-${asset.id}" ${disabled}>
+            <option value="">Choose profile</option>${profileOptions}
+          </select>
+        </div>
+      </div>`;
+    }).join('');
+
+    const modes = ['Continue operation', 'Replace at end of planned life', 'Early replacement', 'Phased transition'];
+    const fields =
+      field('Scenario name', 'name', scenario.name, 'text', {required:true, full:true}) +
+      field('Description', 'description', scenario.description || '', 'textarea', {full:true}) +
+      field('Scenario mode', 'mode', scenario.mode || 'Phased transition', 'select', {options:modes}) +
+      field('Annual capital budget', 'budget', scenario.budget || 0, 'number', {min:0, step:'any', hint:'Use 0 for no budget constraint.'}) +
+      `<div class="field full">
+        <div>Asset replacements</div>
+        <small>Tick assets to include. For each selected asset, set the year and technology profile. Unticked assets continue operating.</small>
+        <div style="margin-top:8px">${choices || '<p class="disclaimer">Add assets to build assignments.</p>'}</div>
+      </div>`;
+
+    const title = existing ? 'Edit transition scenario' : 'Create transition scenario';
+    const scenarioEditor = form(title, 'Assignments, budget, and calculation version are saved with this scenario.',
+      fields, 'Save scenario', (data, editor) => {
+        const replacements = {};
+        if (data.mode !== 'Continue operation') {
+          for (const asset of project.assets) {
+            if (!editor.querySelector(`[name="select-${CSS.escape(asset.id)}"]`)?.checked) continue;
+            const year = Number(data[`year-${asset.id}`]);
+            if (year < project.baseYear || year > lastYear) {
+              throw Error(`Replacement year for ${asset.assetId} falls outside the project horizon.`);
+            }
+            replacements[asset.id] = {year, technologyId:data[`tech-${asset.id}`] || null};
+          }
+        }
+        const next = {
+          ...scenario,
+          id:scenario.id || uid(),
+          name:data.name.trim(),
+          description:data.description,
+          mode:data.mode,
+          budget:Number(data.budget) || 0,
+          replacements,
+          calcVersion:CALC_VERSION,
+          gwpSnapshot:Number(project.gwp),
+          factorVersion:project.factorVersion,
+          factorReviewRequired:false,
+          legacyCostReviewRequired:false,
+          discountSnapshot:Number(project.discountRate),
+          baseYearSnapshot:Number(project.baseYear),
+          horizonSnapshot:Number(project.horizon),
+          inputSnapshot:snapshotScenario(project),
+        };
+        if (existing) {
+          Object.assign(existing, next);
+        } else {
+          project.scenarios.push(next);
+          project.activeScenarioId = next.id;
+        }
+        save(existing ? 'Scenario updated' : 'Scenario created');
+        closeDialog();
+        render();
+      });
+    scenarioEditor.addEventListener('change', event => {
+      const checkbox = event.target;
+      if (!checkbox.matches('.scenario-assignment-asset input[type="checkbox"]')) return;
+      const row = checkbox.closest('.scenario-assignment');
+      for (const field of row.querySelectorAll('input[type="number"], select')) {
+        field.disabled = !checkbox.checked;
+      }
+    });
+  }
   function duplicateScenario(id){const p=current(),s=p.scenarios.find(x=>x.id===id),copy=structuredClone(s);copy.id=uid();copy.name=`${s.name} (copy)`;p.scenarios.push(copy);p.activeScenarioId=copy.id;save('Scenario duplicated');render()}
   function weightsForm(){const w=current().weights||{age:35,emissions:40,condition:25};form('Prioritization weights','Weights are normalized to their total when scores are calculated.',field('Asset age (%)','age',w.age,'number',{required:true,min:0,max:100})+field('Estimated annual emissions (%)','emissions',w.emissions,'number',{required:true,min:0,max:100})+field('Condition (%)','condition',w.condition,'number',{required:true,min:0,max:100}), 'Save weights',d=>{const vals=[Number(d.age),Number(d.emissions),Number(d.condition)];if(vals.reduce((a,b)=>a+b,0)===0)throw Error('At least one weight must be greater than zero.');current().weights={age:vals[0],emissions:vals[1],condition:vals[2]};save('Ranking weights updated');closeDialog();render()})}
   function siteForm(existing){const s=existing||{};form(existing?'Edit site':'Add a site','Sites organize assets within this project.',field('Site name','name',s.name||'','text',{required:true})+field('Region / district','region',s.region||'')+field('Site notes','notes',s.notes||'','textarea',{full:true}),existing?'Save site':'Add site',d=>{const p=current();if(p.sites.some(x=>x.name.toLowerCase()===d.name.toLowerCase()&&x.id!==s.id))throw Error('A site with this name already exists.');const item={...s,id:s.id||uid(),name:d.name.trim(),region:d.region,notes:d.notes};if(existing){const old=s.name;Object.assign(s,item);p.assets.forEach(a=>{if(a.site===old)a.site=s.name})}else p.sites.push(item);save(existing?'Site updated':'Site added');closeDialog();render()})}

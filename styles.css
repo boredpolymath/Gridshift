@@ -224,6 +224,7 @@ a,a:visited{color:#fff}
 .scenario-assignment-asset { display: flex; align-items: center; gap: 7px; font-size: 11px; }
 .scenario-assignment-asset span { min-width: 0; overflow-wrap: anywhere; }
 .scenario-assignment .field { min-width: 0; }
+.scenario-assignment :is(input, select):disabled { opacity: .62; cursor: not-allowed; }
 
 @media (max-width: 600px) {
   #dialog .form-grid { grid-template-columns: minmax(0, 1fr); }
