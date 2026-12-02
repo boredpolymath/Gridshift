@@ -212,3 +212,23 @@ a,a:visited{color:#fff}
 .metric-value{min-width:0;overflow-wrap:anywhere}
 @media(max-width:1040px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.scenario-assignment {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 120px minmax(130px, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.scenario-assignment-asset { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+.scenario-assignment-asset span { min-width: 0; overflow-wrap: anywhere; }
+.scenario-assignment .field { min-width: 0; }
+
+@media (max-width: 600px) {
+  #dialog .form-grid { grid-template-columns: minmax(0, 1fr); }
+  #dialog .field, #dialog .field :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+  .scenario-assignment { grid-template-columns: minmax(0, 1fr); }
+  .scenario-assignment-asset { min-height: 36px; }
+  #dialog .form-actions { flex-wrap: wrap; }
+}
