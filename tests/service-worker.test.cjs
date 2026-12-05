@@ -9,7 +9,7 @@ const source = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
 const scope = 'https://boredpolymath.github.io/Gridshift/';
 const olderScopedCache = 'gridshift:' + scope + ':v8';
-const currentCache = 'gridshift:' + scope + ':v13';
+const currentCache = 'gridshift:' + scope + ':v14';
 
 function workerHarness({ failOptional = false } = {}) {
   const listeners = {};

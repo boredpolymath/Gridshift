@@ -6,6 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_site"
 FILES = (
     "index.html",
+    "analytics.js",
+    "analytics.css",
     "styles.css",
     "core.js",
     "app.js",
