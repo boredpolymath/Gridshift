@@ -243,3 +243,14 @@ test('calculator rejects an out-of-range horizon before allocating annual rows',
   assert.throws(() => calc(project(), { horizonSnapshot: 1_000_000_000 }), /horizon must be between 1 and 50/);
   assert.throws(() => calc(project(), { baseYearSnapshot: '<img src=x>' }), /base year must be between 2000 and 2200/);
 });
+
+
+test('backup keeps bounded calculation version labels and accepts older records without one', () => {
+  const input = backup();
+  const scenario = input.data.projects[0].scenarios[0];
+  assert.equal(validateBackup(input).projects[0].scenarios[0].calcVersion, undefined);
+  scenario.calcVersion = '2026 R&D <review>';
+  assert.equal(validateBackup(input).projects[0].scenarios[0].calcVersion, scenario.calcVersion);
+  scenario.calcVersion = { label: 'wrong field type' };
+  assert.throws(() => validateBackup(input), /invalid fields/);
+});
