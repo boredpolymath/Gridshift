@@ -1,6 +1,6 @@
 const APP_SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'gridshift:' + APP_SCOPE + ':';
-const CACHE_NAME = CACHE_PREFIX + 'v12';
+const CACHE_NAME = CACHE_PREFIX + 'v13';
 const CORE_FILES = [
   './',
   './index.html',
